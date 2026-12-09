@@ -37,7 +37,13 @@ public class TelecomCraft implements ModInitializer {
             AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5.0f).requiresTool()
     );
 
-    private static Item registerPhone() {\n        Identifier id = Identifier.of(MOD_ID, "smartphone");\n        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);\n        return Registry.register(Registries.ITEM, id, new SmartphoneItem(new Item.Settings().maxCount(1).registryKey(key)));\n    }\n\n    private static Item registerCash(String name, long value) {
+    private static Item registerPhone() {
+        Identifier id = Identifier.of(MOD_ID, "smartphone");
+        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
+        return Registry.register(Registries.ITEM, id, new SmartphoneItem(new Item.Settings().maxCount(1).registryKey(key)));
+    }
+
+    private static Item registerCash(String name, long value) {
         Identifier id = Identifier.of(MOD_ID, name);
         RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
         return Registry.register(Registries.ITEM, id, new RedeemableCashItem(value, new Item.Settings().registryKey(key)));
