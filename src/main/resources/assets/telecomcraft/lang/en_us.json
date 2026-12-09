@@ -1,0 +1,16 @@
+{
+  "item.telecomcraft.smartphone": "Telecom Smartphone",
+  "item.telecomcraft.cash_10": "$10 Banknote",
+  "item.telecomcraft.cash_50": "$50 Banknote",
+  "item.telecomcraft.cash_100": "$100 Banknote",
+  "item.telecomcraft.cash_500": "$500 Banknote",
+  "block.telecomcraft.telecom_pole": "Telecom Pole",
+  "block.telecomcraft.cell_tower": "Cell Tower",
+  "key.telecomcraft.open_phone": "Open Phone",
+  "category.telecomcraft": "TelecomCraft",
+  "screen.telecomcraft.phone": "Telecom Phone",
+  "screen.telecomcraft.balance": "Wallet balance",
+  "screen.telecomcraft.internet": "Mobile Internet",
+  "screen.telecomcraft.no_subscription": "No active subscription",
+  "screen.telecomcraft.close": "Press ESC to close"
+}
