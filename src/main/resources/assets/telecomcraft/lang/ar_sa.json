@@ -1,0 +1,16 @@
+{
+  "item.telecomcraft.smartphone": "هاتف الاتصالات",
+  "item.telecomcraft.cash_10": "ورقة نقدية 10 دولارات",
+  "item.telecomcraft.cash_50": "ورقة نقدية 50 دولاراً",
+  "item.telecomcraft.cash_100": "ورقة نقدية 100 دولار",
+  "item.telecomcraft.cash_500": "ورقة نقدية 500 دولار",
+  "block.telecomcraft.telecom_pole": "عمود اتصالات",
+  "block.telecomcraft.cell_tower": "برج اتصالات",
+  "key.telecomcraft.open_phone": "فتح الهاتف",
+  "category.telecomcraft": "TelecomCraft",
+  "screen.telecomcraft.phone": "هاتف الاتصالات",
+  "screen.telecomcraft.balance": "رصيد المحفظة",
+  "screen.telecomcraft.internet": "إنترنت الهاتف",
+  "screen.telecomcraft.no_subscription": "لا يوجد اشتراك فعال",
+  "screen.telecomcraft.close": "اضغط ESC للإغلاق"
+}
