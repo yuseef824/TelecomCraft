@@ -76,10 +76,11 @@ public class TelecomCraft implements ModInitializer {
             entries.add(TELECOM_POLE);
             entries.add(CELL_TOWER);
         });
-        ServerLifecycleEvents.SERVER_STARTED.register(WalletManager::load);
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> WalletManager.save());
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> { WalletManager.load(server); InternetManager.load(server); });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> { WalletManager.save(); InternetManager.save(); });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             WalletManager.ensureAccount(handler.player.getUuid());
+            InternetManager.sendStatus(handler.player);
             WalletManager.sendBalance(handler.player);
             WalletManager.save();
         });
