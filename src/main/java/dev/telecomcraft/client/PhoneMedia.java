@@ -2,6 +2,8 @@ package dev.telecomcraft.client;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.text.Text;
 
@@ -16,6 +18,10 @@ import java.util.List;
 public final class PhoneMedia {
     private static int captureDelay = 0;
     private static String lastSaved = "";
+    private static final Identifier LATEST_TEXTURE = Identifier.of("telecomcraft", "phone_gallery_latest");
+    private static String loadedPhoto = "";
+    private static int textureWidth = 0;
+    private static int textureHeight = 0;
 
     private PhoneMedia() {}
 
@@ -60,6 +66,29 @@ public final class PhoneMedia {
             return List.of();
         }
     }
+
+    public static Identifier getLatestTexture(MinecraftClient client) {
+        List<String> photos = getPhotos(client);
+        if (photos.isEmpty()) return null;
+        String newest = photos.get(0);
+        if (newest.equals(loadedPhoto)) return LATEST_TEXTURE;
+
+        Path file = getPhotoFolder(client).resolve(newest);
+        try (var input = Files.newInputStream(file)) {
+            NativeImage preview = NativeImage.read(input);
+            textureWidth = preview.getWidth();
+            textureHeight = preview.getHeight();
+            client.getTextureManager().destroyTexture(LATEST_TEXTURE);
+            client.getTextureManager().registerTexture(LATEST_TEXTURE, new NativeImageBackedTexture(preview));
+            loadedPhoto = newest;
+            return LATEST_TEXTURE;
+        } catch (IOException exception) {
+            return null;
+        }
+    }
+
+    public static int getTextureWidth() { return textureWidth; }
+    public static int getTextureHeight() { return textureHeight; }
 
     public static String getLastSaved() {
         return lastSaved;
