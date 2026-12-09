@@ -12,5 +12,19 @@
   "screen.telecomcraft.balance": "Wallet balance",
   "screen.telecomcraft.internet": "Mobile Internet",
   "screen.telecomcraft.no_subscription": "No active subscription",
-  "screen.telecomcraft.close": "Press ESC to close"
+  "screen.telecomcraft.close": "Press ESC to close",
+  "screen.telecomcraft.home": "Choose an app",
+  "screen.telecomcraft.back": "BACK",
+  "app.telecomcraft.balance": "Wallet",
+  "app.telecomcraft.internet": "Internet",
+  "app.telecomcraft.messages": "Messages",
+  "app.telecomcraft.contacts": "Contacts",
+  "app.telecomcraft.camera": "Camera",
+  "app.telecomcraft.gallery": "Gallery",
+  "app.telecomcraft.balance.status": "Wallet system is not connected yet.",
+  "app.telecomcraft.internet.status": "No active internet subscription.",
+  "app.telecomcraft.messages.status": "Messaging is planned for a later update.",
+  "app.telecomcraft.contacts.status": "Contacts are planned for a later update.",
+  "app.telecomcraft.camera.status": "Photo capture is not implemented yet.",
+  "app.telecomcraft.gallery.status": "Your captured media will appear here in a future update."
 }
