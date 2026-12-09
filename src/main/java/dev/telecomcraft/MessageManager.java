@@ -56,21 +56,20 @@ public final class MessageManager {
         }
         if (body.length() > 240) body = body.substring(0, 240);
         body = body.replace('\n', ' ').replace('\r', ' ');
-        ServerPlayerEntity recipient = sender.getServer().getPlayerManager().getPlayerList().stream()
-                .filter(p -> p.getGameProfile().getName().equalsIgnoreCase(recipientName.strip()))
-                .findFirst().orElse(null);
-        if (recipient == null) {
-            sync(sender, "System", "Player is offline or name is incorrect.", System.currentTimeMillis()); return;
+        UUID recipientId = FriendManager.uuidFor(recipientName);
+        if (recipientId == null || !FriendManager.areFriends(sender.getUuid(), recipientId)) {
+            sync(sender, "System", "Unknown ID or this account is not your friend.", System.currentTimeMillis()); return;
         }
         long now = System.currentTimeMillis();
         synchronized (MessageManager.class) {
-            MESSAGES.add(new StoredMessage(sender.getUuid(), recipient.getUuid(),
-                    sender.getGameProfile().getName(), body, now));
+            MESSAGES.add(new StoredMessage(sender.getUuid(), recipientId,
+                    FriendManager.idFor(sender.getUuid()), body, now));
             if (MESSAGES.size() > 2000) MESSAGES.remove(0);
             save();
         }
-        sync(sender, "You -> " + recipient.getGameProfile().getName(), body, now);
-        sync(recipient, sender.getGameProfile().getName(), body, now);
+        sync(sender, "You -> " + recipientName.strip().toUpperCase(), body, now);
+        ServerPlayerEntity recipient = sender.getServer().getPlayerManager().getPlayer(recipientId);
+        if (recipient != null) sync(recipient, FriendManager.idFor(sender.getUuid()), body, now);
     }
 
     public static void sendInbox(ServerPlayerEntity player) {
