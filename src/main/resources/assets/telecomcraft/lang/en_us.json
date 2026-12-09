@@ -22,5 +22,6 @@
   "app.telecomcraft.contacts.status": "Your saved contacts will appear here.",
   "app.telecomcraft.camera.status": "Camera capture is being built.",
   "app.telecomcraft.gallery.status": "Your saved photos and videos will appear here.",
-  "app.telecomcraft.settings.status": "Phone preferences."
+  "app.telecomcraft.settings.status": "Phone preferences.",
+  "key.telecomcraft.open_phone": "Open TelecomCraft Phone"
 }
