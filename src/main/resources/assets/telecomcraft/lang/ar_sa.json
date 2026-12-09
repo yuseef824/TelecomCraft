@@ -22,5 +22,6 @@
   "app.telecomcraft.contacts.status": "ستظهر جهات الاتصال المحفوظة هنا.",
   "app.telecomcraft.camera.status": "يجري تطوير التصوير وحفظ الصور.",
   "app.telecomcraft.gallery.status": "ستظهر الصور والفيديوهات المحفوظة هنا.",
-  "app.telecomcraft.settings.status": "إعدادات الهاتف."
+  "app.telecomcraft.settings.status": "إعدادات الهاتف.",
+  "key.telecomcraft.open_phone": "فتح هاتف تيليكوم كرافت"
 }
