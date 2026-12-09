@@ -1,5 +1,6 @@
 package dev.telecomcraft.client;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -98,8 +99,8 @@ public class PhoneScreen extends Screen {
             case "internet" -> renderInfoCard(ctx, "NETWORK STATUS", "Check your tower and subscription", 0xFF3B806B);
             case "messages" -> renderInfoCard(ctx, "YOUR MESSAGES", "No conversations yet", 0xFF9A6658);
             case "contacts" -> renderInfoCard(ctx, "CONTACTS", "Your saved contacts will appear here", 0xFF657FA8);
-            case "camera" -> renderInfoCard(ctx, "CAMERA", "Camera capture is not available yet", 0xFF9A7152);
-            case "gallery" -> renderInfoCard(ctx, "GALLERY", "No photos or videos saved yet", 0xFF847294);
+            case "camera" -> renderCamera(ctx);
+            case "gallery" -> renderGallery(ctx);
             case "settings" -> renderInfoCard(ctx, "PHONE SETTINGS", "TelecomCraft mobile device", 0xFF777F76);
             default -> renderInfoCard(ctx, "TELECOMCRAFT", "Mobile services", 0xFF777F76);
         }
@@ -109,6 +110,39 @@ public class PhoneScreen extends Screen {
         ctx.fill(bx, by, bx + 110, by + 27, 0xFFD0AE68);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("HOME"),
                 width / 2, by + 9, 0xFF242522);
+    }
+
+    private void renderCamera(DrawContext ctx) {
+        int x = left() + 29, y = top() + 115, w = W - 58;
+        ctx.fill(x, y, x + w, y + 120, 0xFF252D2E);
+        ctx.fill(x, y, x + w, y + 3, 0xFF9A7152);
+        ctx.drawText(textRenderer, Text.literal("WORLD CAMERA"), x + 15, y + 17, 0xFFE3C987, true);
+        ctx.drawText(textRenderer, Text.literal("Take a screenshot of your current view."), x + 15, y + 43, 0xFFE0E3DA, false);
+        ctx.drawText(textRenderer, Text.literal("Saved in telecomcraft/photos"), x + 15, y + 62, 0xFFB8C0BA, false);
+        int bx = width / 2 - 78, by = bottom() - 105;
+        ctx.fill(bx + 2, by + 3, bx + 158, by + 33, 0xFF15191B);
+        ctx.fill(bx, by, bx + 156, by + 30, 0xFFB98B55);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("TAKE PHOTO"), width / 2, by + 10, 0xFF171B1B);
+    }
+
+    private void renderGallery(DrawContext ctx) {
+        int x = left() + 29, y = top() + 105, w = W - 58;
+        ctx.fill(x, y, x + w, y + 205, 0xFF252D2E);
+        ctx.fill(x, y, x + w, y + 3, 0xFF847294);
+        var photos = PhoneMedia.getPhotos(MinecraftClient.getInstance());
+        ctx.drawText(textRenderer, Text.literal("SAVED PHOTOS"), x + 14, y + 15, 0xFFE3C987, true);
+        ctx.drawText(textRenderer, Text.literal(photos.size() + " recent photo(s)"), x + 14, y + 34, 0xFFB8C0BA, false);
+        if (photos.isEmpty()) {
+            ctx.drawText(textRenderer, Text.literal("No photos yet."), x + 14, y + 72, 0xFFE0E3DA, false);
+            ctx.drawText(textRenderer, Text.literal("Open Camera and press TAKE PHOTO."), x + 14, y + 91, 0xFFB8C0BA, false);
+        } else {
+            int yy = y + 61;
+            for (String photo : photos) {
+                ctx.fill(x + 12, yy - 4, x + w - 12, yy + 18, 0xFF343E3D);
+                ctx.drawText(textRenderer, Text.literal("▣  " + photo), x + 19, yy + 3, 0xFFE0E3DA, false);
+                yy += 25;
+            }
+        }
     }
 
     private void renderKcCard(DrawContext ctx) {
@@ -150,6 +184,13 @@ public class PhoneScreen extends Screen {
             if (mouseX >= bx && mouseX <= bx + 110 && mouseY >= by && mouseY <= by + 27) {
                 selectedApp = null;
                 return true;
+            }
+            if ("camera".equals(selectedApp)) {
+                int cx = width / 2 - 78, cy = bottom() - 105;
+                if (mouseX >= cx && mouseX <= cx + 156 && mouseY >= cy && mouseY <= cy + 30) {
+                    PhoneMedia.requestPhoto();
+                    return true;
+                }
             }
             return true;
         }
