@@ -44,9 +44,10 @@ public final class FriendManager {
     private static synchronized void save() {
         if(file==null) return;
         List<String> lines=new ArrayList<>();
-        ACCOUNTS.forEach((id,uuid)->lines.add("A\\t"+id+"\\t"+uuid));
-        FRIENDS.forEach(p->{String[] v=p.split("\\|"); lines.add("F\\t"+v[0]+"\\t"+v[1]);});
-        REQUESTS.forEach(p->{String[] v=p.split("\\|"); lines.add("R\\t"+v[0]+"\\t"+v[1]);});
+        String tab=String.valueOf((char)9);
+        ACCOUNTS.forEach((id,uuid)->lines.add("A"+tab+id+tab+uuid));
+        FRIENDS.forEach(p->{String[] v=p.split("\\\\|"); lines.add("F"+tab+v[0]+tab+v[1]);});
+        REQUESTS.forEach(p->{String[] v=p.split("\\\\|"); lines.add("R"+tab+v[0]+tab+v[1]);});
         try { Files.write(file,lines,StandardCharsets.UTF_8); }
         catch(IOException e) { TelecomCraft.LOGGER.error("Could not save TelecomCraft accounts",e); }
     }
