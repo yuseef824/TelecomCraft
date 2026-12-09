@@ -93,8 +93,12 @@ public class PhoneScreen extends Screen {
             int y1 = top() + 78 + row * 57;
             if (mouseX >= x1 && mouseX < x1 + 68 && mouseY >= y1 && mouseY < y1 + 45) {
                 selectedApp = APPS[i];
-                if (selectedApp.equals("balance") && this.client != null && this.client.player != null) {
-                    this.client.player.networkHandler.sendChatCommand("tc balance");
+                if (this.client != null && this.client.player != null) {
+                    if (selectedApp.equals("balance")) {
+                        this.client.player.networkHandler.sendChatCommand("tc balance");
+                    } else if (selectedApp.equals("internet")) {
+                        this.client.player.networkHandler.sendChatCommand("tc internet status");
+                    }
                 }
                 return true;
             }
