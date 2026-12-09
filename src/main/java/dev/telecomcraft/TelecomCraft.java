@@ -72,7 +72,6 @@ public class TelecomCraft implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        WalletCommands.register();
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> entries.add(SMARTPHONE));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
             entries.add(CASH_10);
