@@ -6,15 +6,15 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public class PhoneScreen extends Screen {
-    private static final int W = 270;
-    private static final int H = 390;
+    private static final int W = 300;
+    private static final int H = 430;
     private static final String[] APPS = {
             "kc", "internet", "messages", "contacts", "camera", "gallery", "settings"
     };
-    private static final String[] ICONS = {"KC", "Wi", "MSG", "CT", "CAM", "IMG", "SET"};
+    private static final String[] ICONS = {"KC", "4G", "SMS", "☎", "●", "▧", "⚙"};
     private static final int[] COLORS = {
-            0xFFC9A45C, 0xFF35A78A, 0xFF5579C6, 0xFFB06A9B,
-            0xFFD17C50, 0xFF6E9DAD, 0xFF78818F
+            0xFFD6B56F, 0xFF328B75, 0xFFB96C58, 0xFF657FA8,
+            0xFFB96B50, 0xFF8B789F, 0xFF78827B
     };
     private String selectedApp;
 
@@ -29,101 +29,124 @@ public class PhoneScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0x99050910);
-        // Phone body and metallic rim
-        ctx.fill(left() - 3, top() - 3, right() + 3, bottom() + 3, 0xFFB8B9BC);
-        ctx.fill(left(), top(), right(), bottom(), 0xFF090B10);
-        ctx.fill(left() + 5, top() + 5, right() - 5, bottom() - 5, 0xFF151A22);
-        // Speaker and camera
-        ctx.fill(width / 2 - 22, top() + 10, width / 2 + 13, top() + 13, 0xFF59616B);
-        ctx.fill(width / 2 + 19, top() + 9, width / 2 + 24, top() + 14, 0xFF263B52);
-        // Status bar
-        ctx.drawText(textRenderer, Text.literal("09:41"), left() + 17, top() + 22, 0xFFE7E9ED, false);
-        ctx.drawText(textRenderer, Text.literal("● 4G  ▮▮▮"), right() - 75, top() + 22, 0xFFE7E9ED, false);
-        ctx.drawText(textRenderer, Text.literal("TELECOM"), left() + 17, top() + 43, 0xFFE7E9ED, true);
-        ctx.drawText(textRenderer, Text.literal("NETWORK"), right() - 70, top() + 43, 0xFFB9A06A, false);
-        ctx.fill(left() + 15, top() + 61, right() - 15, top() + 62, 0xFF343B46);
+        ctx.fill(0, 0, width, height, 0xB9000000);
+        int l = left(), t = top(), r = right(), b = bottom();
+        // Metallic phone frame, dark glass and earpiece.
+        ctx.fill(l - 4, t - 4, r + 4, b + 4, 0xFF9A9DA2);
+        ctx.fill(l - 2, t - 2, r + 2, b + 2, 0xFF272B30);
+        ctx.fill(l, t, r, b, 0xFF11151A);
+        ctx.fill(l + 5, t + 5, r - 5, b - 5, 0xFF20262C);
+        ctx.fill(width / 2 - 25, t + 9, width / 2 + 13, t + 13, 0xFF626A70);
+        ctx.fill(width / 2 + 20, t + 8, width / 2 + 25, t + 14, 0xFF394D51);
+
+        // Status bar.
+        ctx.drawText(textRenderer, Text.literal("09:41"), l + 17, t + 19, 0xFFF4F0E7, true);
+        ctx.drawText(textRenderer, Text.literal("● 4G  ▮▮▮"), r - 77, t + 19, 0xFFD8DCD8, false);
+        ctx.fill(l + 14, t + 39, r - 14, t + 40, 0xFF41494D);
 
         if (selectedApp == null) renderHome(ctx, mouseX, mouseY);
         else renderApp(ctx);
 
-        // Home gesture bar
-        ctx.fill(width / 2 - 19, bottom() - 15, width / 2 + 19, bottom() - 12, 0xFF777F89);
+        // Bottom gesture line.
+        ctx.fill(width / 2 - 22, b - 15, width / 2 + 22, b - 12, 0xFFB6B9B7);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
     private void renderHome(DrawContext ctx, int mouseX, int mouseY) {
-        ctx.drawText(textRenderer, Text.literal("Good evening"), left() + 18, top() + 76, 0xFFF5F1E9, true);
-        ctx.drawText(textRenderer, Text.literal("Your connected life."), left() + 18, top() + 91, 0xFF929BA8, false);
+        int l = left(), t = top(), r = right();
+        ctx.drawText(textRenderer, Text.literal("Good evening"), l + 19, t + 55, 0xFFF2EBDD, true);
+        ctx.drawText(textRenderer, Text.literal("TELECOMCRAFT  •  MOBILE"), l + 19, t + 72, 0xFFB9A77F, false);
 
+        // Service overview card.
+        int cx = l + 16, cy = t + 96, cw = W - 32;
+        ctx.fill(cx + 2, cy + 3, cx + cw + 2, cy + 70 + 3, 0xFF101317);
+        ctx.fill(cx, cy, cx + cw, cy + 70, 0xFF343C3B);
+        ctx.fill(cx, cy, cx + 4, cy + 70, 0xFFD0AE68);
+        ctx.drawText(textRenderer, Text.literal("YOUR CONNECTION"), cx + 15, cy + 12, 0xFFC8C9BE, false);
+        ctx.drawText(textRenderer, Text.literal("Mobile network"), cx + 15, cy + 31, 0xFFF2EBDD, true);
+        ctx.fill(cx + cw - 48, cy + 25, cx + cw - 16, cy + 45, 0xFF286C58);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("4G"), cx + cw - 32, cy + 31, 0xFFF5F0E4);
+
+        ctx.drawText(textRenderer, Text.literal("APPLICATIONS"), l + 19, t + 180, 0xFFC5B58E, true);
         for (int i = 0; i < APPS.length; i++) {
             int col = i % 3;
             int row = i / 3;
-            int x = left() + 16 + col * 78;
-            int y = top() + 119 + row * 77;
-            boolean hover = mouseX >= x && mouseX < x + 68 && mouseY >= y && mouseY < y + 67;
-            ctx.fill(x, y, x + 68, y + 67, hover ? 0xFF303945 : 0xFF222A35);
-            ctx.fill(x + 18, y + 7, x + 50, y + 39, COLORS[i]);
+            int x = l + 16 + col * 91;
+            int y = t + 201 + row * 76;
+            boolean hover = mouseX >= x && mouseX < x + 78 && mouseY >= y && mouseY < y + 68;
+            ctx.fill(x, y, x + 78, y + 68, hover ? 0xFF424A4A : 0xFF303739);
+            ctx.fill(x + 22, y + 6, x + 56, y + 40, COLORS[i]);
             ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(ICONS[i]),
-                    x + 34, y + 19, 0xFFFFFFFF);
+                    x + 39, y + 17, 0xFF171B1B);
             ctx.drawCenteredTextWithShadow(textRenderer,
                     Text.translatable("app.telecomcraft." + APPS[i]),
-                    x + 34, y + 47, 0xFFE3E6EA);
+                    x + 39, y + 48, 0xFFE9E5D9);
         }
-        ctx.drawText(textRenderer, Text.literal("Tap an app to open"), left() + 18,
-                bottom() - 34, 0xFF858E9A, false);
+        ctx.drawText(textRenderer, Text.literal("Tap an icon to open"), l + 19,
+                bottom() - 35, 0xFF929A96, false);
     }
 
     private void renderApp(DrawContext ctx) {
+        int l = left(), t = top(), r = right();
+        ctx.drawText(textRenderer, Text.literal("‹"), l + 17, t + 51, 0xFFD7B875, true);
         ctx.drawText(textRenderer, Text.translatable("app.telecomcraft." + selectedApp),
-                left() + 18, top() + 78, 0xFFF4F0E8, true);
-        ctx.fill(left() + 15, top() + 101, right() - 15, bottom() - 62, 0xFF202833);
+                l + 43, t + 55, 0xFFF1EBDD, true);
+        ctx.fill(l + 15, t + 83, r - 15, bottom() - 62, 0xFF303839);
 
-        if (selectedApp.equals("kc")) {
-            renderKcCard(ctx);
-        } else {
-            int color = selectedApp.equals("internet") ? 0xFF4AC5A1 : 0xFFC7A45F;
-            ctx.fill(left() + 29, top() + 125, right() - 29, top() + 127, color);
-            ctx.drawCenteredTextWithShadow(textRenderer,
-                    Text.translatable("app.telecomcraft." + selectedApp + ".status"),
-                    width / 2, top() + 166, 0xFFE5E8ED);
-            ctx.drawCenteredTextWithShadow(textRenderer,
-                    Text.literal("TELECOMCRAFT"),
-                    width / 2, top() + 192, 0xFF929BA8);
+        switch (selectedApp) {
+            case "kc" -> renderKcCard(ctx);
+            case "internet" -> renderInfoCard(ctx, "NETWORK STATUS", "Check your tower and subscription", 0xFF3B806B);
+            case "messages" -> renderInfoCard(ctx, "YOUR MESSAGES", "No conversations yet", 0xFF9A6658);
+            case "contacts" -> renderInfoCard(ctx, "CONTACTS", "Your saved contacts will appear here", 0xFF657FA8);
+            case "camera" -> renderInfoCard(ctx, "CAMERA", "Camera capture is not available yet", 0xFF9A7152);
+            case "gallery" -> renderInfoCard(ctx, "GALLERY", "No photos or videos saved yet", 0xFF847294);
+            case "settings" -> renderInfoCard(ctx, "PHONE SETTINGS", "TelecomCraft mobile device", 0xFF777F76);
+            default -> renderInfoCard(ctx, "TELECOMCRAFT", "Mobile services", 0xFF777F76);
         }
 
-        int bx = left() + 80;
-        int by = bottom() - 51;
-        ctx.fill(bx, by, bx + 110, by + 27, 0xFFB89A60);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("BACK"),
-                width / 2, by + 9, 0xFF10141A);
+        int bx = l + 87, by = bottom() - 52;
+        ctx.fill(bx + 1, by + 2, bx + 111, by + 29, 0xFF15191B);
+        ctx.fill(bx, by, bx + 110, by + 27, 0xFFD0AE68);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("HOME"),
+                width / 2, by + 9, 0xFF242522);
     }
 
     private void renderKcCard(DrawContext ctx) {
-        int x = left() + 28;
-        int y = top() + 126;
-        int w = W - 56;
-        int h = 104;
-        ctx.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0xFF0A0D12);
-        ctx.fill(x, y, x + w, y + h, 0xFF252A31);
-        ctx.fill(x, y, x + w, y + 3, 0xFFD6B66E);
-        ctx.fill(x + 12, y + 15, x + 34, y + 31, 0xFFD6B66E);
-        ctx.fill(x + 15, y + 19, x + 31, y + 27, 0xFF8D7448);
-        ctx.drawText(textRenderer, Text.literal("KC"), x + w - 42, y + 13, 0xFFE5C783, true);
-        ctx.drawText(textRenderer, Text.literal("BANK CARD"), x + 12, y + 42, 0xFFF0E8D6, true);
-        ctx.drawText(textRenderer, Text.literal("••••  ••••  ••••  2048"), x + 12, y + 61, 0xFFC8CDD4, false);
-        ctx.drawText(textRenderer, Text.literal("TELECOM WALLET"), x + 12, y + 83, 0xFFB9A06A, false);
-        ctx.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("KC digital wallet"),
-                width / 2, y + h + 18, 0xFFE3E6EA);
+        int x = left() + 28, y = top() + 111, w = W - 56, h = 126;
+        ctx.fill(x + 3, y + 4, x + w + 3, y + h + 4, 0xFF171A1B);
+        ctx.fill(x, y, x + w, y + h, 0xFF242C2B);
+        ctx.fill(x, y, x + w, y + 4, 0xFFD9BC7A);
+        ctx.fill(x, y + h - 4, x + w, y + h, 0xFF8C744B);
+        ctx.drawText(textRenderer, Text.literal("KC"), x + 15, y + 14, 0xFFE4C987, true);
+        ctx.drawText(textRenderer, Text.literal("BANKING  •  DEBIT"), x + 48, y + 17, 0xFFC5C9C0, false);
+        // Chip and contactless mark.
+        ctx.fill(x + 16, y + 45, x + 43, y + 65, 0xFFD7C18B);
+        ctx.fill(x + 28, y + 45, x + 30, y + 65, 0xFF9A875E);
+        ctx.fill(x + 16, y + 54, x + 43, y + 56, 0xFF9A875E);
+        ctx.drawText(textRenderer, Text.literal(")))"), x + w - 48, y + 48, 0xFFD9BC7A, true);
+        ctx.drawText(textRenderer, Text.literal("••••  ••••  ••••  2048"), x + 15, y + 79, 0xFFF0EEE5, true);
+        ctx.drawText(textRenderer, Text.literal("CARD HOLDER"), x + 15, y + 103, 0xFFB7BDB4, false);
+        ctx.drawText(textRenderer, Text.literal("TELECOMCRAFT USER"), x + 95, y + 103, 0xFFE6E0CF, false);
+
+        ctx.drawText(textRenderer, Text.literal("KC DIGITAL WALLET"), left() + 32, y + h + 23, 0xFFE4C987, true);
+        ctx.drawText(textRenderer, Text.literal("Your in-game bank card"), left() + 32, y + h + 40, 0xFFB8C0BA, false);
+    }
+
+    private void renderInfoCard(DrawContext ctx, String heading, String description, int accent) {
+        int x = left() + 29, y = top() + 125, w = W - 58;
+        ctx.fill(x, y, x + w, y + 116, 0xFF252D2E);
+        ctx.fill(x, y, x + w, y + 3, accent);
+        ctx.drawText(textRenderer, Text.literal(heading), x + 15, y + 19, 0xFFE3C987, true);
+        ctx.fill(x + 15, y + 43, x + w - 15, y + 44, 0xFF495252);
+        ctx.drawText(textRenderer, Text.literal(description), x + 15, y + 60, 0xFFE0E3DA, false);
+        ctx.drawText(textRenderer, Text.literal("TELECOMCRAFT"), x + 15, y + 91, 0xFF9DA7A0, false);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != GLFW.GLFW_MOUSE_BUTTON_LEFT) return super.mouseClicked(mouseX, mouseY, button);
         if (selectedApp != null) {
-            int bx = left() + 80;
-            int by = bottom() - 51;
+            int bx = left() + 87, by = bottom() - 52;
             if (mouseX >= bx && mouseX <= bx + 110 && mouseY >= by && mouseY <= by + 27) {
                 selectedApp = null;
                 return true;
@@ -131,9 +154,9 @@ public class PhoneScreen extends Screen {
             return true;
         }
         for (int i = 0; i < APPS.length; i++) {
-            int x = left() + 16 + (i % 3) * 78;
-            int y = top() + 119 + (i / 3) * 77;
-            if (mouseX >= x && mouseX < x + 68 && mouseY >= y && mouseY < y + 67) {
+            int x = left() + 16 + (i % 3) * 91;
+            int y = top() + 201 + (i / 3) * 76;
+            if (mouseX >= x && mouseX < x + 78 && mouseY >= y && mouseY < y + 68) {
                 selectedApp = APPS[i];
                 return true;
             }
