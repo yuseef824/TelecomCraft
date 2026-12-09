@@ -98,6 +98,7 @@ public class PhoneScreen extends Screen {
                         this.client.player.networkHandler.sendChatCommand("tc balance");
                     } else if (selectedApp.equals("internet")) {
                         this.client.player.networkHandler.sendChatCommand("tc internet status");
+                        this.client.player.networkHandler.sendChatCommand("tc network status");
                     }
                 }
                 return true;
