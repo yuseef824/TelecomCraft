@@ -27,7 +27,7 @@ public final class TelecomStructureItem extends BlockItem {
     public ActionResult place(ItemPlacementContext context) {
         World world = context.getWorld();
         BlockPos origin = context.getBlockPos();
-        int min = -(width / 2);
+        int min = 0; // build forward from the placed corner block
 
         // Refuse placement if any part of the footprint is obstructed.
         for (int x = 0; x < width; x++) {
