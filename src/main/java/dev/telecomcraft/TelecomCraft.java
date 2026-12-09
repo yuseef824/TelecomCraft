@@ -1,6 +1,6 @@
 package dev.telecomcraft;
 
-import net.fabricmc.api.ModInitializer;
+import net.fabricmc.api.ModInitializer;\nimport net.fabric.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;\nimport net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -21,10 +21,10 @@ public class TelecomCraft implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public static final Item SMARTPHONE = registerItem("smartphone", new Item.Settings().maxCount(1));
-    public static final Item CASH_10 = registerItem("cash_10", new Item.Settings());
-    public static final Item CASH_50 = registerItem("cash_50", new Item.Settings());
-    public static final Item CASH_100 = registerItem("cash_100", new Item.Settings());
-    public static final Item CASH_500 = registerItem("cash_500", new Item.Settings());
+    public static final Item CASH_10 = registerCash("cash_10", 10);
+    public static final Item CASH_50 = registerCash("cash_50", 50);
+    public static final Item CASH_100 = registerCash("cash_100", 100);
+    public static final Item CASH_500 = registerCash("cash_500", 500);
 
     public static final Block TELECOM_POLE = registerBlock(
             "telecom_pole",
@@ -35,7 +35,7 @@ public class TelecomCraft implements ModInitializer {
             AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5.0f).requiresTool()
     );
 
-    private static Item registerItem(String name, Item.Settings settings) {
+    private static Item registerCash(String name, long value) {\n        Identifier id = Identifier.of(MOD_ID, name);\n        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);\n        return Registry.register(Registries.ITEM, id, new RedeemableCashItem(value, new Item.Settings().registryKey(key)));\n    }\n\n    private static Item registerItem(String name, Item.Settings settings) {
         Identifier id = Identifier.of(MOD_ID, name);
         RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
         return Registry.register(Registries.ITEM, id, new Item(settings.registryKey(key)));
@@ -70,6 +70,6 @@ public class TelecomCraft implements ModInitializer {
             entries.add(TELECOM_POLE);
             entries.add(CELL_TOWER);
         });
-        LOGGER.info("TelecomCraft initialized: registered phone, banknotes, pole and tower.");
+        ServerLifecycleEvents.SERVER_STARTED.register(WalletManager::load);\n        ServerLifecycleEvents.SERVER_STOPPING.register(server -> WalletManager.save());\n        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {\n            WalletManager.ensureAccount(handler.player.getUuid());\n            WalletManager.sendBalance(handler.player);\n            WalletManager.save();\n        });\n        LOGGER.info("TelecomCraft initialized: registered phone, wallet banknotes, pole and tower.");
     }
 }
