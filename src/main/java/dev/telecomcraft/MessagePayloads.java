@@ -30,7 +30,7 @@ public final class MessagePayloads {
     }
     public record FriendAction(String accountId,boolean accept) implements CustomPayload {
         public static final Id<FriendAction> ID=new Id<>(Identifier.of(TelecomCraft.MOD_ID,"friend_action"));
-        public static final PacketCodec<RegistryByteBuf,FriendAction> CODEC=PacketCodec.tuple(PacketCodecs.STRING,FriendAction::accountId,PacketCodecs.BOOL,FriendAction::accept,FriendAction::new);
+        public static final PacketCodec<RegistryByteBuf,FriendAction> CODEC=PacketCodec.tuple(PacketCodecs.STRING,FriendAction::accountId,PacketCodecs.VAR_INT, v->v.accept()?1:0, (id,accepted)->new FriendAction(id,accepted!=0));
         public Id<? extends CustomPayload> getId(){return ID;}
     }
     public record RequestContacts(String request) implements CustomPayload {
