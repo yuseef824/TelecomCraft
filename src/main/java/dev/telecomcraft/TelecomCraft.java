@@ -3,6 +3,8 @@ package dev.telecomcraft;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
@@ -37,6 +39,15 @@ public class TelecomCraft implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("TelecomCraft initialized: phone, cash denominations, pole and tower registered.");
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> entries.add(SMARTPHONE));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
+            entries.add(CASH_10);
+            entries.add(CASH_50);
+            entries.add(CASH_100);
+            entries.add(CASH_500);
+            entries.add(TELECOM_POLE);
+            entries.add(CELL_TOWER);
+        });
+        LOGGER.info("TelecomCraft initialized: registered phone, banknotes, pole and tower.");
     }
 }
