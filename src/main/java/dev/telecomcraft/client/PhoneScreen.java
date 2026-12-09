@@ -61,8 +61,10 @@ public class PhoneScreen extends Screen {
         context.drawCenteredTextWithShadow(textRenderer,
                 Text.translatable("app.telecomcraft." + selectedApp), this.width / 2, top() + 66, 0xFF7DD3FC);
         context.fill(left() + 15, top() + 91, right() - 15, bottom() - 58, 0xFF1E293B);
-        context.drawCenteredTextWithShadow(textRenderer,
-                Text.translatable("app.telecomcraft." + selectedApp + ".status"),
+        Text status = selectedApp.equals("balance")
+                ? Text.literal("Use /tc balance to refresh your wallet")
+                : Text.translatable("app.telecomcraft." + selectedApp + ".status");
+        context.drawCenteredTextWithShadow(textRenderer, status,
                 this.width / 2, top() + 139, 0xFFFFFFFF);
         int bx1 = left() + 48;
         int by1 = bottom() - 48;
@@ -91,6 +93,9 @@ public class PhoneScreen extends Screen {
             int y1 = top() + 78 + row * 57;
             if (mouseX >= x1 && mouseX < x1 + 68 && mouseY >= y1 && mouseY < y1 + 45) {
                 selectedApp = APPS[i];
+                if (selectedApp.equals("balance") && this.client != null && this.client.player != null) {
+                    this.client.player.networkHandler.sendChatCommand("tc balance");
+                }
                 return true;
             }
         }
