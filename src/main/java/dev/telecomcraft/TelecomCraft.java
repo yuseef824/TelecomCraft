@@ -3,6 +3,8 @@ package dev.telecomcraft;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -84,6 +86,11 @@ public class TelecomCraft implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        PayloadTypeRegistry.playC2S().register(MessagePayloads.Send.ID, MessagePayloads.Send.CODEC);
+        PayloadTypeRegistry.playC2S().register(MessagePayloads.RequestInbox.ID, MessagePayloads.RequestInbox.CODEC);
+        PayloadTypeRegistry.playS2C().register(MessagePayloads.Sync.ID, MessagePayloads.Sync.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(MessagePayloads.Send.ID, (payload, context) -> context.server().execute(() -> MessageManager.send(context.player(), payload.recipient(), payload.body())));
+        ServerPlayNetworking.registerGlobalReceiver(MessagePayloads.RequestInbox.ID, (payload, context) -> context.server().execute(() -> MessageManager.sendInbox(context.player())));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> entries.add(SMARTPHONE));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> {
             entries.add(CASH_10);
@@ -93,7 +100,7 @@ public class TelecomCraft implements ModInitializer {
             entries.add(TELECOM_POLE);
             entries.add(CELL_TOWER);
         });
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> { WalletManager.load(server); InternetManager.load(server); TelecomNetworkManager.load(server); });
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> { WalletManager.load(server); InternetManager.load(server); TelecomNetworkManager.load(server); MessageManager.load(server); });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> { WalletManager.save(); InternetManager.save(); TelecomNetworkManager.save(); });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             WalletManager.ensureAccount(handler.player.getUuid());

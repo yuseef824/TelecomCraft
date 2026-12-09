@@ -202,7 +202,8 @@ public class PhoneScreen extends Screen {
             int x = left() + 16 + (i % 3) * 91;
             int y = top() + 201 + (i / 3) * 76;
             if (mouseX >= x && mouseX < x + 78 && mouseY >= y && mouseY < y + 68) {
-                selectedApp = APPS[i];
+                if ("messages".equals(APPS[i])) MinecraftClient.getInstance().setScreen(new MessagesScreen());
+                else selectedApp = APPS[i];
                 return true;
             }
         }
