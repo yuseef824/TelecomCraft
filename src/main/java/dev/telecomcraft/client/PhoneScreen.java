@@ -2,6 +2,8 @@ package dev.telecomcraft.client;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -132,16 +134,18 @@ public class PhoneScreen extends Screen {
         var photos = PhoneMedia.getPhotos(MinecraftClient.getInstance());
         ctx.drawText(textRenderer, Text.literal("SAVED PHOTOS"), x + 14, y + 15, 0xFFE3C987, true);
         ctx.drawText(textRenderer, Text.literal(photos.size() + " recent photo(s)"), x + 14, y + 34, 0xFFB8C0BA, false);
-        if (photos.isEmpty()) {
-            ctx.drawText(textRenderer, Text.literal("No photos yet."), x + 14, y + 72, 0xFFE0E3DA, false);
-            ctx.drawText(textRenderer, Text.literal("Open Camera and press TAKE PHOTO."), x + 14, y + 91, 0xFFB8C0BA, false);
-        } else {
-            int yy = y + 61;
-            for (String photo : photos) {
-                ctx.fill(x + 12, yy - 4, x + w - 12, yy + 18, 0xFF343E3D);
-                ctx.drawText(textRenderer, Text.literal("▣  " + photo), x + 19, yy + 3, 0xFFE0E3DA, false);
-                yy += 25;
+        Identifier preview = PhoneMedia.getLatestTexture(MinecraftClient.getInstance());
+        if (preview != null) {
+            int pw = w - 28, ph = 105;
+            ctx.fill(x + 14, y + 53, x + 14 + pw, y + 53 + ph, 0xFF111619);
+            ctx.drawTexture(RenderLayer::getGuiTextured, preview, x + 14, y + 53,
+                    0, 0, pw, ph, PhoneMedia.getTextureWidth(), PhoneMedia.getTextureHeight());
+            if (!photos.isEmpty()) {
+                ctx.drawText(textRenderer, Text.literal(photos.get(0)), x + 14, y + 166, 0xFFE0E3DA, false);
             }
+        } else {
+            ctx.drawText(textRenderer, Text.literal("No photos yet."), x + 14, y + 75, 0xFFE0E3DA, false);
+            ctx.drawText(textRenderer, Text.literal("Open Camera and press TAKE PHOTO."), x + 14, y + 94, 0xFFB8C0BA, false);
         }
     }
 
