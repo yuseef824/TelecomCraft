@@ -22,7 +22,7 @@ public class TelecomCraft implements ModInitializer {
     public static final String MOD_ID = "telecomcraft";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-    public static final Item SMARTPHONE = registerItem("smartphone", new Item.Settings().maxCount(1));
+    public static final Item SMARTPHONE = registerPhone();
     public static final Item CASH_10 = registerCash("cash_10", 10);
     public static final Item CASH_50 = registerCash("cash_50", 50);
     public static final Item CASH_100 = registerCash("cash_100", 100);
@@ -37,7 +37,7 @@ public class TelecomCraft implements ModInitializer {
             AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5.0f).requiresTool()
     );
 
-    private static Item registerCash(String name, long value) {
+    private static Item registerPhone() {\n        Identifier id = Identifier.of(MOD_ID, "smartphone");\n        RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);\n        return Registry.register(Registries.ITEM, id, new SmartphoneItem(new Item.Settings().maxCount(1).registryKey(key)));\n    }\n\n    private static Item registerCash(String name, long value) {
         Identifier id = Identifier.of(MOD_ID, name);
         RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
         return Registry.register(Registries.ITEM, id, new RedeemableCashItem(value, new Item.Settings().registryKey(key)));
