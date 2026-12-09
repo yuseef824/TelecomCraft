@@ -13,60 +13,63 @@ public final class WalletCommands {
     private WalletCommands() {}
 
     public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                dispatcher.register(literal("tc")
-                        .then(literal("balance").executes(context -> {
-                            ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
-                            WalletManager.sendBalance(player);
-                            return 1;
-                        }))
-                        .then(literal("pay")
-                                .then(argument("player", EntityArgumentType.player())
-                                        .then(argument("amount", IntegerArgumentType.integer(1, 1000000))
-                                                .executes(context -> {
-                                                    ServerPlayerEntity sender = context.getSource().getPlayerOrThrow();
-                                                    ServerPlayerEntity target = EntityArgumentType.getPlayer(context, "player");
-                                                    int amount = IntegerArgumentType.getInteger(context, "amount");
-                                                    if (!WalletManager.transfer(sender.getUuid(), target.getUuid(), amount)) {
-                                                        sender.sendMessage(Text.literal("Transfer failed: check your balance and recipient."), false);
-                                                        return 0;
-                                                    }
-                                                    sender.sendMessage(Text.literal("Sent $" + amount + " to " + target.getName().getString()), false);
-                                                    target.sendMessage(Text.literal("Received $" + amount + " from " + sender.getName().getString()), false);
-                                                    return 1;
-                                                }))))
-                        .then(literal("internet")
-                                .then(literal("status").executes(context -> {
-                                    InternetManager.sendStatus(context.getSource().getPlayerOrThrow());
-                                    return 1;
-                                }))
-                                .then(literal("on").executes(context -> {
-                                    ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
-                                    boolean changed = InternetManager.setEnabled(player.getUuid(), true);
-                                    player.sendMessage(Text.literal(changed ? "Mobile internet enabled." : "No valid subscription to enable."), false);
-                                    return changed ? 1 : 0;
-                                }))
-                                .then(literal("off").executes(context -> {
-                                    ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
-                                    boolean changed = InternetManager.setEnabled(player.getUuid(), false);
-                                    player.sendMessage(Text.literal(changed ? "Mobile internet disabled." : "No valid subscription to disable."), false);
-                                    return changed ? 1 : 0;
-                                }))
-                                .then(literal("grant")
-                                        .requires(source -> source.hasPermissionLevel(2))
-                                        .then(argument("player", EntityArgumentType.player())
-                                                .then(argument("days", IntegerArgumentType.integer(1, 3650))
-                                                        .executes(context -> {
-                                                            ServerPlayerEntity target = EntityArgumentType.getPlayer(context, "player");
-                                                            int days = IntegerArgumentType.getInteger(context, "days");
-                                                            boolean granted = InternetManager.grant(target.getUuid(), days);
-                                                            if (granted) {
-                                                                target.sendMessage(Text.literal("Your mobile internet subscription was activated for " + days + " day(s)."), false);
-                                                                context.getSource().sendFeedback(() -> Text.literal("Granted " + days + " day(s) to " + target.getName().getString()), true);
-                                                                return 1;
-                                                            }
-                                                            return 0;
-                                                        })))))
-        );
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            var root = literal("tc");
+
+            root.then(literal("balance").executes(context -> {
+                WalletManager.sendBalance(context.getSource().getPlayerOrThrow());
+                return 1;
+            }));
+
+            root.then(literal("pay")
+                    .then(argument("player", EntityArgumentType.player())
+                            .then(argument("amount", IntegerArgumentType.integer(1, 1000000))
+                                    .executes(context -> {
+                                        ServerPlayerEntity sender = context.getSource().getPlayerOrThrow();
+                                        ServerPlayerEntity target = EntityArgumentType.getPlayer(context, "player");
+                                        int amount = IntegerArgumentType.getInteger(context, "amount");
+                                        if (!WalletManager.transfer(sender.getUuid(), target.getUuid(), amount)) {
+                                            sender.sendMessage(Text.literal("Transfer failed: check your balance and recipient."), false);
+                                            return 0;
+                                        }
+                                        sender.sendMessage(Text.literal("Sent $" + amount + " to " + target.getName().getString()), false);
+                                        target.sendMessage(Text.literal("Received $" + amount + " from " + sender.getName().getString()), false);
+                                        return 1;
+                                    }))));
+
+            var internet = literal("internet");
+            internet.then(literal("status").executes(context -> {
+                InternetManager.sendStatus(context.getSource().getPlayerOrThrow());
+                return 1;
+            }));
+            internet.then(literal("on").executes(context -> {
+                ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                boolean changed = InternetManager.setEnabled(player.getUuid(), true);
+                player.sendMessage(Text.literal(changed ? "Mobile internet enabled." : "No valid subscription to enable."), false);
+                return changed ? 1 : 0;
+            }));
+            internet.then(literal("off").executes(context -> {
+                ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                boolean changed = InternetManager.setEnabled(player.getUuid(), false);
+                player.sendMessage(Text.literal(changed ? "Mobile internet disabled." : "No valid subscription to disable."), false);
+                return changed ? 1 : 0;
+            }));
+
+            var grant = literal("grant").requires(source -> source.hasPermissionLevel(2));
+            grant.then(argument("player", EntityArgumentType.player())
+                    .then(argument("days", IntegerArgumentType.integer(1, 3650))
+                            .executes(context -> {
+                                ServerPlayerEntity target = EntityArgumentType.getPlayer(context, "player");
+                                int days = IntegerArgumentType.getInteger(context, "days");
+                                if (!InternetManager.grant(target.getUuid(), days)) return 0;
+                                target.sendMessage(Text.literal("Your mobile internet subscription was activated for " + days + " day(s)."), false);
+                                context.getSource().sendFeedback(
+                                        () -> Text.literal("Granted " + days + " day(s) to " + target.getName().getString()), true);
+                                return 1;
+                            })));
+            internet.then(grant);
+            root.then(internet);
+            dispatcher.register(root);
+        });
     }
 }
