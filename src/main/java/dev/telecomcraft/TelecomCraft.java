@@ -28,11 +28,11 @@ public class TelecomCraft implements ModInitializer {
 
     public static final Block TELECOM_POLE = registerBlock(
             "telecom_pole",
-            new Block(AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(3.0f).requiresTool())
+            AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(3.0f).requiresTool()
     );
     public static final Block CELL_TOWER = registerBlock(
             "cell_tower",
-            new Block(AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5.0f).requiresTool())
+            AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5.0f).requiresTool()
     );
 
     private static Item registerItem(String name, Item.Settings settings) {
