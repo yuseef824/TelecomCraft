@@ -28,13 +28,13 @@ public class TelecomCraft implements ModInitializer {
     public static final Item CASH_100 = registerCash("cash_100", 100);
     public static final Item CASH_500 = registerCash("cash_500", 500);
 
-    public static final Block TELECOM_POLE = registerBlock(
-            "telecom_pole",
-            AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(3.0f).requiresTool()
+    public static final Block TELECOM_POLE = registerStructureBlock(
+            "telecom_pole", 5, 30,
+            AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(3.0f).noCollision()
     );
-    public static final Block CELL_TOWER = registerBlock(
-            "cell_tower",
-            AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5.0f).requiresTool()
+    public static final Block CELL_TOWER = registerStructureBlock(
+            "cell_tower", 10, 50,
+            AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5.0f).noCollision()
     );
 
     private static Item registerPhone() {
@@ -53,6 +53,18 @@ public class TelecomCraft implements ModInitializer {
         Identifier id = Identifier.of(MOD_ID, name);
         RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, id);
         return Registry.register(Registries.ITEM, id, new Item(settings.registryKey(key)));
+    }
+
+    private static Block registerStructureBlock(String name, int width, int height, AbstractBlock.Settings settings) {
+        Identifier id = Identifier.of(MOD_ID, name);
+        RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, id);
+        Block block = new Block(settings.registryKey(blockKey));
+        Registry.register(Registries.BLOCK, id, block);
+
+        RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, id);
+        Registry.register(Registries.ITEM, id,
+                new TelecomStructureItem(block, new Item.Settings().registryKey(itemKey), width, height));
+        return block;
     }
 
     private static Block registerBlock(String name, Block block) {
